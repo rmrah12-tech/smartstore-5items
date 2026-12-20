@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>스마트스토어 5종 상세페이지</title>
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #F1F3F5;
+      --text: #111214;
+      --quiet: #6B7078;
+      --faint: #9AA0A8;
+      --key: #111214;
+      --on-key: #FFFFFF;
+      --ok: #15803D;
+      --warn: #B45309;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: rgba(255, 255, 255, 0.08);
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --ok: #4ADE80;
+        --warn: #FBBF24;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: Pretendard, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+      padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .progress {
+      font-size: 13px;
+      color: var(--quiet);
+      white-space: nowrap;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      min-width: 0;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      appearance: none;
+      border: 0;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      min-height: 44px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 120ms ease-out;
+    }
+    .tab:active { transform: scale(0.97); }
+    .tab[aria-selected="true"] {
+      background: var(--key);
+      color: var(--on-key);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .hero {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .hero img {
+      width: 84px;
+      height: 84px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--fill);
+      flex-shrink: 0;
+    }
+    .hero-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .meta-line {
+      font-size: 13px;
+      color: var(--quiet);
+      line-height: 1.4;
+    }
+    .note-line {
+      font-size: 13px;
+      color: var(--warn);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stat {
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .stat-k {
+      font-size: 12px;
+      color: var(--quiet);
+      margin-bottom: 3px;
+    }
+    .stat-v {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .check-row input {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.5px solid var(--quiet);
+      background: transparent;
+      flex-shrink: 0;
+      position: relative;
+      cursor: pointer;
+    }
+    .check-row input:checked {
+      background: var(--key);
+      border-color: var(--key);
+    }
+    .check-row input:checked::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid var(--on-key);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .block-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .block-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--quiet);
+    }
+    .copy-btn {
+      appearance: none;
+      border: 0;
+      background: var(--key);
+      color: var(--on-key);
+      border-radius: 999px;
+      padding: 8px 14px;
+      min-height: 36px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+    .copy-btn.secondary {
+      background: var(--fill);
+      color: var(--text);
+    }
+    .copy-btn:active { transform: scale(0.97); }
+    .box {
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .copy-area {
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .link-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--fill);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>스마트스토어 5종 등록 보드</h1>
+      <div class="progress" id="progress">0 / 5 등록</div>
+    </header>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <main id="panel"></main>
+  </div>
+  <script>
+    const ITEMS = [{"id": 1, "short": "모니터 받침대", "title": "모니터 받침대 1단 (다데 DD-12051)", "img": "item1.jpg", "code": "27253729", "url": "https://www.domeggook.com/27253729", "wholesale": "5,250원 + 배송 3,000원", "price": "15,900원 (무료배송)", "profit": "약 6,296원 (39.6%)", "minQty": "1개", "note": "추천 1순위 · 이미지 워터마크 없음 · 사계절 수요", "seoTitle": "모니터 받침대 1단 데스크테리어 책상 정리대 키보드 수납 컴퓨터 선반", "tags": "모니터받침대, 모니터받침대1단, 모니터선반, 컴퓨터모니터받침대, 데스크테리어, 책상정리대, 키보드수납, 홈오피스, 책상선반, 모니터거치대", "copy": "모니터를 올려 두면 책상 앞이 넓어집니다\n1단 모니터 받침대 · 화이트\n\n[책상 앞이 좁다고 느껴질 때]\n책상을 정리해도 모니터 앞쪽은 늘 빽빽합니다. 모니터는 화면 높이만큼 자리를 차지하고, 키보드와 마우스를 놓을 앞공간은 금방 좁아집니다.\n모니터 받침대 1단을 모니터 아래에 두면 화면이 한 단 올라가고, 받침대 아래 빈 공간에는 키보드를 밀어 넣어 둘 수 있습니다. 책상 앞은 비고, 정리할 자리는 생깁니다.\n\n[이런 곳에 두기 좋습니다]\n· 재택근무 책상, 공부방 책상, 원룸의 작은 책상\n· 모니터와 키보드를 한자리에서 정리하고 싶은 데스크테리어\n· 책상 위 선반과 함께 단정하게 맞추고 싶을 때\n\n[특징]\n1. 화이트 1단 받침대\n모니터를 받쳐 주는 1단 받침대입니다. 화이트 색상으로 밝은 책상 위에 자연스럽게 어울립니다.\n2. 받침대 아래 키보드 수납\n다리 사이가 트여 있어 키보드를 받침대 아래로 밀어 넣어 둘 수 있습니다. 쓰지 않을 때는 책상 앞을 비워 두세요.\n3. 모니터 위치를 한 단 올려서\n받침대 위에 모니터를 올려 두면 모니터 화면 높이를 한 단 올려 쓸 수 있습니다.\n\n[구성·규격]\n· 구성: 모니터 받침대 1단 × 1개\n· 색상: 화이트\n· 크기: 가로 ★__ × 세로 ★__ × 높이 ★__ cm\n· 소재: ★__\n· 조립: ★__\n· 원산지: 중국\n\n[구매 전 체크]\n· 내 모니터 받침대(스탠드)의 가로·세로 폭과 받침대 크기를 함께 확인해 주세요.\n· 사진 속 모니터, 키보드, 마우스, 선반, 소품은 연출용이며 상품에 포함되지 않습니다.\n· 색상은 화이트 단색입니다.\n· 배송·교환·반품 안내는 상품 정보를 확인해 주세요."}, {"id": 2, "short": "냄비뚜껑 거치대", "title": "스텐 냄비뚜껑 거치대 (석코리아생활건강)", "img": "item2.jpg", "code": "15989635", "url": "https://www.domeggook.com/15989635", "wholesale": "6,900원 + 배송 3,000원", "price": "16,900원 (무료배송)", "profit": "약 5,580원 (33.0%)", "minQty": "1개", "note": "이미지 워터마크 확인 필요 (원본 요청 또는 대안 20049572)", "seoTitle": "스텐 냄비뚜껑 거치대 국자 조리도구 받침대 주방정리 홀더", "tags": "냄비뚜껑거치대, 냄비뚜껑받침대, 조리도구거치대, 국자거치대, 스텐거치대, 주방정리, 주방수납, 뚜껑홀더, 조리대정리, 주방용품", "copy": "조리하다 뚜껑 내려놓을 자리, 하나쯤 비워 두세요\n스텐 냄비뚜껑 · 국자 거치대\n\n[뚜껑을 들었는데 놓을 곳이 없다면]\n국에 간을 맞추다 불을 줄이고 뚜껑을 열면, 조리대에서 마땅히 내려놓을 곳이 없습니다. 뚜껑을 뒤집어 놓으면 물기가 번지고, 국자와 뒤집개는 어디에 기대 두었는지 헷갈립니다.\n조리대 한쪽에 거치대를 두면 뚜껑은 세워서, 국자와 스푼은 걸어서 두게 됩니다. 조리 중 손이 갈 곳이 정해집니다.\n\n[특징]\n1. 뚜껑을 세워 두는 거치대\n뚜껑을 세로로 세워 걸어 둘 수 있어 조리대 위에서 차지하는 자리가 적습니다.\n2. 국자 · 스푼 홀더\n조리 중 사용한 국자나 스푼을 걸어 두거나 꽂아 둘 수 있습니다.\n3. 스테인리스 스틸 소재\n스테인리스 스틸 소재로 만들어 물로 씻어 관리하기 간편합니다.\n4. 받침 베이스 구조\n아래 베이스 위에 거치대가 올라가 있어 싱크대 옆 좁은 자리에 놓기 좋습니다.\n\n[구성·규격]\n· 구성: 스텐 냄비뚜껑 거치대 × 1개\n· 재질: 스테인리스 스틸, 베이스 ★__, 식품 접촉 부분 ★__\n· 크기: 가로 ★__ × 세로 ★__ × 높이 ★__ cm\n· 원산지: 중국\n\n[구매 전 체크]\n· 내 냄비 뚜껑의 지름과 손잡이 형태가 거치대에 맞는지 확인해 주세요.\n· 사진 속 냄비 뚜껑, 국자, 냄비는 연출용이며 상품에 포함되지 않습니다.\n· 식품에 닿는 부분의 재질과 표시 사항은 상품 정보를 확인해 주세요.\n· 사용 후에는 물기를 털어 두고 보관해 주세요."}, {"id": 3, "short": "창문 단열 뽁뽁이", "title": "창문 단열 뽁뽁이 1m×5m (아카시아리빙)", "img": "item3.jpg", "code": "8356484", "url": "https://www.domeggook.com/8356484", "wholesale": "12,900원 + 무료배송", "price": "22,900원 (무료배송)", "profit": "약 8,182원 (35.7%)", "minQty": "1개", "note": "겨울 성수기 · 건당 순익 최고 · 도매가 무료배송", "seoTitle": "창문 단열 뽁뽁이 에어캡 시트 1m x 5m 국산 방풍 보온 베란다", "tags": "창문단열뽁뽁이, 단열뽁뽁이, 에어캡, 단열시트, 창문단열시트, 방풍뽁뽁이, 베란다단열, 겨울단열, 보온시트, 창문방풍", "copy": "창가에 앉을 때만 유독 춥다면, 창문을 한 겹 더 덮어 보세요\n창문 단열 뽁뽁이 에어캡 시트 1m × 5m\n\n[난방을 올려도 창가만 차갑다면]\n난방을 올려도 창문 가까이에 앉으면 찬 기운이 먼저 느껴집니다. 커튼을 치고도 창가가 유독 차갑다면, 창유리에서 오는 냉기를 가려 줄 겨울 준비가 필요합니다.\n에어캡 뽁뽁이 단열시트를 창문에 한 겹 덧대 보세요. 1m × 5m 한 롤이라 창문 크기에 맞춰 잘라 쓸 수 있습니다.\n\n[특징]\n1. 에어캡 단열 구조\n공기가 든 뽁뽁이 시트를 창문에 덧대는 방풍·보온용 단열시트입니다.\n2. 1m × 5m 넉넉한 길이\n창문 폭 1m 기준으로 5m 길이입니다. 창 크기에 맞춰 잘라 붙이면 됩니다.\n3. 국내 생산\n국내에서 생산한 제품입니다.\n4. 집 안 곳곳의 창문에\n베란다창, 거실창, 작은 창문까지 창 크기에 맞게 쓸 수 있습니다.\n\n[창 크기 계산법]\n필요한 길이 = (창 가로 길이 ÷ 1m, 올림) × 창 세로 길이\n예: 가로 1.5m, 세로 1.2m 창 → 시트 두 줄 × 1.2m = 2.4m 필요\n\n[구성·규격]\n· 구성: 단열 뽁뽁이 시트 1m × 5m × 1롤\n· 두께·겹 수: ★__\n· 시공 방식: ★__\n· 원산지: 국내 생산\n\n[구매 전 체크]\n· 창문 가로·세로 길이를 먼저 재고, 시트 폭이 1m인 점을 감안해 필요한 길이를 계산해 주세요.\n· 시공 방식(테이프 붙임, 물 붙임 등)은 상품 상세의 안내를 확인해 주세요.\n· 떼어낼 때는 천천히 떼어 주세요.\n· 난방비 절감 효과는 집 구조와 난방 방식에 따라 달라집니다."}, {"id": 4, "short": "무릎담요 2장세트", "title": "똑딱이 무릎담요 2장 세트 (42619442 / KC 10240814)", "img": "item4.jpg", "code": "42619442 (KC 대안 10240814)", "url": "https://www.domeggook.com/10240814", "wholesale": "2장 9,000원 + 2,500원 (KC 대안 개당 1,600원)", "price": "19,900원 (무료배송)", "profit": "약 6,781원 (34.1%)", "minQty": "2개 (KC 대안 4개)", "note": "KC 인증 확인 필수 · 대안(10240814) 등록 권장", "seoTitle": "똑딱이 무릎담요 2장세트 대형 145x100 극세사 망토 사무실 차량용 캠핑 블랭킷", "tags": "똑딱이무릎담요, 무릎담요, 망토담요, 어깨담요, 대형무릎담요, 극세사담요, 사무실무릎담요, 차량용담요, 캠핑블랭킷, 똑딱이담요", "copy": "사무실에 앉자마자 무릎이 시리다면, 똑딱이 담요 두 장 챙겨 두세요\n똑딱이 무릎담요 대형 145 × 100 · 2장 세트\n\n[앉는 순간부터 무릎이 차갑다면]\n책상에 앉는 순간부터 무릎이 차가워집니다. 에어컨 바람이 세게 나오는 자리라면 더 그렇습니다. 무거운 겉옷을 걸치기엔 불편하고, 얇은 담요는 금세 흘러내립니다.\n똑딱이 단추를 채워 어깨에 걸치면 망토처럼 고정되고, 무릎에 펼치면 145 × 100cm 대형 사이즈로 종아리까지 덮입니다. 사무실, 차 안, 캠핑 의자, 학원 책상에서 쓰기 좋습니다.\n\n[특징]\n1. 똑딱이 단추\n어깨에 걸쳐 단추를 채우면 흘러내리지 않고 망토처럼 고정됩니다. 무릎에 덮을 때는 펼쳐서 담요로 씁니다.\n2. 대형 사이즈 145 × 100cm\n무릎부터 종아리까지 덮는 넉넉한 크기입니다.\n3. 극세사 밍크 소재\n부드러운 극세사 밍크 소재로 만들어 피부에 닿는 촉감이 부드럽습니다.\n4. 개별 지퍼팩 포장\n한 장씩 지퍼팩에 담겨 있어 함께 쓰거나 선물로 나눠 주기 좋습니다.\n\n[구성·규격]\n· 구성: 똑딱이 무릎담요 2장(1세트)\n· 크기: 145 × 100cm\n· 재질: 극세사(밍크) ★__\n· 무게: 약 0.48kg(포장 기준)\n· 색상: ★__ (실제 옵션 확인 후 기입)\n· 포장: 개별 지퍼팩 포장\n· 원산지: 중국\n\n[구매 전 체크]\n· 145 × 100cm 실측 크기를 확인해 주세요. 모델 착용컷과 실제 크기가 다르게 느껴질 수 있습니다.\n· 전기·온열 기능이 없는 일반 담요입니다.\n· 세탁 방법은 상품 정보의 표시 사항을 확인해 주세요.\n· 배송·교환·반품 안내는 상품 정보를 확인해 주세요."}, {"id": 5, "short": "2027 플래너", "title": "2027 먼슬리 플래너 L (픽앤조이몰)", "img": "item5.jpg", "code": "69502627", "url": "https://www.domeggook.com/69502627", "wholesale": "6,900원 + 배송 3,000원", "price": "16,900원 (무료배송)", "profit": "약 5,580원 (33.0%)", "minQty": "1개", "note": "연말 시즌 상품 · 12/24 전 등록 유리", "seoTitle": "2027 먼슬리 플래너 L 스케줄러 다이어리 아르디움 월간", "tags": "2027플래너, 2027먼슬리플래너, 2027스케줄러, 2027다이어리, 먼슬리플래너, 월간플래너, 새해선물, 2027달력, 갓생플래너, 아르디움플래너", "copy": "2027년 계획, 한 달에 한 장으로 펼쳐 두세요\n2027 아르디움 먼슬리 플래너 L\n\n[매일 적는 다이어리가 오래 가지 않는다면]\n새해가 되면 다이어리를 새로 사서 몇 주 열심히 쓰다가, 언제 그랬냐는 듯 덮어 두게 됩니다. 매일 빽빽이 적는 방식이 맞지 않는다면, 한 달을 한 장으로 보는 먼슬리 플래너가 편합니다.\n월초에 그 달을 펼쳐 두고 중요한 날짜만 표시하고, 날짜 칸에 할 일을 적어 두세요. 1월부터 12월까지 2027년 한 해가 한 권에 들어 있습니다.\n\n[특징]\n1. 2027년 먼슬리 구성\n2027년 1월부터 12월까지 한 달에 한 장씩 펼쳐 보는 월간 플래너입니다.\n2. 한 달을 한 장에 담은 월간 캘린더\n날짜 칸에 일정과 메모를 함께 적을 수 있어 그 달의 계획을 한눈에 볼 수 있습니다.\n3. 이전 달 미니 달력\n각 달 페이지 아래에 지난달 달력이 작게 들어 있어 월초에 흐름을 이어 보기 좋습니다.\n4. 국내 생산\n국내에서 생산한 플래너입니다.\n\n[구성·규격]\n· 구성: 2027 먼슬리 플래너 L × 1권\n· 크기: ★__ mm\n· 페이지 수: ★__쪽\n· 제본·용지: ★__\n· 표지 색상: ★__\n· 원산지: 국내 생산\n\n[구매 전 체크]\n· 2027년 전용 상품입니다.\n· 표지·색상 옵션이 있는 경우 실제 옵션을 확인해 주세요.\n· 사진 속 펜, 테이프, 안경 등 소품은 연출용이며 상품에 포함되지 않습니다.\n· 연말에는 배송이 몰릴 수 있으니 미리 주문해 주세요."}];
+    let activeTab = sessionStorage.getItem("ss_tab") || "item-1";
+
+    function isDone(id) {
+      return localStorage.getItem("ss_reg_" + id) === "1";
+    }
+    function setDone(id, val) {
+      localStorage.setItem("ss_reg_" + id, val ? "1" : "0");
+      renderTabs();
+      updateProgress();
+    }
+    function updateProgress() {
+      const count = ITEMS.filter(x => isDone(x.id)).length;
+      document.getElementById("progress").textContent = count + " / " + ITEMS.length + " 등록";
+    }
+    function selectBox(el, btn) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const orig = btn.textContent;
+      btn.textContent = "선택됨 · 길게 눌러 복사";
+      setTimeout(() => { btn.textContent = orig; }, 2000);
+    }
+    function renderTabs() {
+      const nav = document.getElementById("tabs");
+      nav.innerHTML = "";
+      ITEMS.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "tab";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", activeTab === "item-" + item.id ? "true" : "false");
+        btn.innerHTML = (isDone(item.id) ? '<span class="dot"></span>' : '') + item.id + ". " + item.short;
+        btn.onclick = () => {
+          activeTab = "item-" + item.id;
+          sessionStorage.setItem("ss_tab", activeTab);
+          renderTabs();
+          renderPanel();
+        };
+        nav.appendChild(btn);
+      });
+      const gbtn = document.createElement("button");
+      gbtn.className = "tab";
+      gbtn.setAttribute("role", "tab");
+      gbtn.setAttribute("aria-selected", activeTab === "guide" ? "true" : "false");
+      gbtn.textContent = "등록 · 발주 가이드";
+      gbtn.onclick = () => {
+        activeTab = "guide";
+        sessionStorage.setItem("ss_tab", activeTab);
+        renderTabs();
+        renderPanel();
+      };
+      nav.appendChild(gbtn);
+    }
+    function renderPanel() {
+      const panel = document.getElementById("panel");
+      if (activeTab === "guide") {
+        panel.innerHTML = `
+          <section class="card">
+            <h2 class="hero-title">초보 위탁판매 등록 7단계</h2>
+            <ol class="guide-list">
+              <li><strong>도매매 사업자 로그인</strong> 후 상품번호로 실제 위탁 공급가·부가세·이미지 사용 허락을 확인합니다.</li>
+              <li><strong>스마트스토어센터 → 상품관리 → 상품등록</strong>에서 카테고리를 선택합니다.</li>
+              <li>이 화면에서 <strong>SEO 상품명</strong>을 복사해 붙여넣습니다(50자 이내·중복 단어 없음).</li>
+              <li><strong>판매가(무료배송 기준)</strong>를 입력하고, 제주 +3,000원·도서산간 +5,000원(뽁뽁이는 +5,000/+10,000원)을 설정합니다.</li>
+              <li>대표 이미지를 올린 뒤, <strong>상세페이지 카피</strong>를 복사해 붙여넣고 <strong>★ 자리</strong>(실측 크기·소재)만 도매매 상세에 맞춰 채웁니다.</li>
+              <li><strong>검색설정 → 태그</strong>에 쉼표로 구분된 해시태그 10개를 그대로 붙여넣습니다.</li>
+              <li>상품정보제공고시(원산지·품명·A/S 연락처)를 채우고 저장하면 등록 완료!</li>
+            </ol>
+          </section>
+          <section class="card">
+            <h2 class="hero-title">주문 들어왔을 때 발주 순서</h2>
+            <ol class="guide-list">
+              <li>스마트스토어 <strong>신규주문</strong> 확인 후 <strong>발주확인</strong> 처리</li>
+              <li>도매매에서 해당 상품번호를 <strong>고객 이름·연락처·배송지</strong>로 위탁 주문·결제</li>
+              <li>도매매 출고 후 <strong>택배사·송장번호</strong> 확인</li>
+              <li>스마트스토어 <strong>발송처리</strong>에 송장번호 입력</li>
+            </ol>
+          </section>
+          <section class="card">
+            <h2 class="hero-title">등록 전 꼭 확인할 3가지</h2>
+            <ul class="guide-list">
+              <li><strong>2번 냄비뚜껑 거치대</strong>: 이미지에 워터마크가 있어 공급사에 원본 요청(또는 대안 20049572 사용)이 필요합니다.</li>
+              <li><strong>4번 무릎담요</strong>: 42619442는 KC 표기가 없으므로 <strong>KC 인증 대안(10240814)</strong>으로 올리는 것을 추천합니다.</li>
+              <li><strong>G마켓·옥션·11번가</strong>에도 같이 올리실 때는 수수료(약 13%) 때문에 판매가를 1,000~2,000원 높여 잡으세요.</li>
+            </ul>
+          </section>
+        `;
+        return;
+      }
+      const id = Number(activeTab.replace("item-", ""));
+      const item = ITEMS.find(x => x.id === id) || ITEMS[0];
+      panel.innerHTML = "";
+      const card = document.createElement("section");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="hero">
+          <img src="${item.img}" alt="${item.short}">
+          <div class="hero-info">
+            <h2 class="hero-title">${item.title}</h2>
+            <div class="meta-line">도매 상품번호: ${item.code} · 최소 ${item.minQty}</div>
+            <div class="note-line">${item.note}</div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-k">도매 공급가</div><div class="stat-v">${item.wholesale}</div></div>
+          <div class="stat"><div class="stat-k">권장 판매가</div><div class="stat-v">${item.price}</div></div>
+          <div class="stat"><div class="stat-k">예상 순익</div><div class="stat-v">${item.profit}</div></div>
+        </div>
+        <label class="check-row">
+          <span>스마트스토어 등록 완료 표시</span>
+          <input type="checkbox" id="chk-done" ${isDone(item.id) ? "checked" : ""}>
+        </label>
+        <div class="block">
+          <div class="block-head">
+            <span class="block-label">SEO 상품명 (복사용)</span>
+            <button class="copy-btn secondary" id="btn-title">전체 선택</button>
+          </div>
+          <div class="box" id="box-title"></div>
+        </div>
+        <div class="block">
+          <div class="block-head">
+            <span class="block-label">해시태그 10개 (검색설정 그대로 입력)</span>
+            <button class="copy-btn secondary" id="btn-tags">전체 선택</button>
+          </div>
+          <div class="box" id="box-tags"></div>
+        </div>
+        <div class="block">
+          <div class="block-head">
+            <span class="block-label">상세페이지 완성 글 (★ 자리는 실측 확인 후 채우기)</span>
+            <button class="copy-btn" id="btn-copy">전체 선택</button>
+          </div>
+          <div class="box copy-area" id="box-copy"></div>
+        </div>
+        <div class="link-row">
+          <a class="ext-link" href="${item.url}" target="_blank" rel="noopener">도매 페이지 열기 ↗</a>
+        </div>
+      `;
+      panel.appendChild(card);
+      card.querySelector("#box-title").textContent = item.seoTitle;
+      card.querySelector("#box-tags").textContent = item.tags;
+      card.querySelector("#box-copy").textContent = item.copy;
+      card.querySelector("#chk-done").onchange = (e) => setDone(item.id, e.target.checked);
+      card.querySelector("#btn-title").onclick = (e) => selectBox(card.querySelector("#box-title"), e.target);
+      card.querySelector("#btn-tags").onclick = (e) => selectBox(card.querySelector("#box-tags"), e.target);
+      card.querySelector("#btn-copy").onclick = (e) => selectBox(card.querySelector("#box-copy"), e.target);
+    }
+    updateProgress();
+    renderTabs();
+    renderPanel();
+  </script>
+</body>
+</html>
